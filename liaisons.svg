@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Helvetica, Arial, sans-serif">
+<!--
+  Nom     : liaisons.svg
+  Projet  : DroneRX — https://github.com/ericperret/DroneRX
+  Objet   : schéma des liaisons WiFi AP / BLE + données mobiles (OpenStreetMap)
+  Auteur  : Eric PERRET
+  Date    : 2026-12-11
+  Version : 1.0
+  Réf.    : drone_rx_v3.ino V3.8 / drone_page.h V3.7
+  Licence : CC BY-NC 4.0
+-->
+<defs>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#4fc3f7"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#66bb6a"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ffa726"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ef5350"/></marker>
+  <g id="drone"><circle cx="-9" cy="-6" r="5" fill="none" stroke="#c8d0da" stroke-width="1.5"/><circle cx="9" cy="-6" r="5" fill="none" stroke="#c8d0da" stroke-width="1.5"/><circle cx="-9" cy="6" r="5" fill="none" stroke="#c8d0da" stroke-width="1.5"/><circle cx="9" cy="6" r="5" fill="none" stroke="#c8d0da" stroke-width="1.5"/><rect x="-4" y="-4" width="8" height="8" fill="#c8d0da"/></g>
+</defs>
+<rect width="960" height="640" fill="#0a0e14"/>
+<text x="480" y="34" fill="#4fc3f7" font-size="20" font-weight="bold" text-anchor="middle">DroneRX — liaisons / links</text>
+
+<!-- ===== Mode A : WiFi AP ===== -->
+<rect x="16" y="54" width="452" height="566" rx="10" fill="#111820" stroke="#1e2a38"/>
+<text x="242" y="84" fill="#66bb6a" font-size="17" font-weight="bold" text-anchor="middle">① Mode WiFi AP « drone.local »</text>
+<text x="242" y="104" fill="#778" font-size="12" text-anchor="middle">1re connexion : charger et sauver la page / first use: load &amp; save the page</text>
+
+<!-- drones A -->
+<use href="#drone" x="90" y="160"/><use href="#drone" x="150" y="140"/>
+<text x="120" y="190" fill="#c8d0da" font-size="11" text-anchor="middle">Balises WiFi drones</text>
+<text x="120" y="204" fill="#778" font-size="10" text-anchor="middle">FR · ODID · DJI · Parrot</text>
+<!-- M5 A -->
+<rect x="60" y="300" width="130" height="110" rx="8" fill="#1a2533" stroke="#4fc3f7"/>
+<text x="125" y="328" fill="#4fc3f7" font-size="13" font-weight="bold" text-anchor="middle">M5Stack CoreS3</text>
+<text x="125" y="346" fill="#c8d0da" font-size="11" text-anchor="middle">ESP32-S3</text>
+<text x="125" y="366" fill="#c8d0da" font-size="10" text-anchor="middle">AP + DHCP + DNS</text>
+<text x="125" y="380" fill="#c8d0da" font-size="10" text-anchor="middle">HTTP :80 · WS :81</text>
+<text x="125" y="398" fill="#c8d0da" font-size="10" text-anchor="middle">mDNS drone.local</text>
+<line x1="120" y1="212" x2="122" y2="294" stroke="#ffa726" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ao)"/>
+<text x="132" y="258" fill="#ffa726" font-size="10">écoute passive</text>
+<!-- phone A -->
+<rect x="300" y="280" width="110" height="170" rx="14" fill="#1a2533" stroke="#c8d0da"/>
+<rect x="310" y="300" width="90" height="120" fill="#0a0e14"/>
+<text x="355" y="345" fill="#555" font-size="10" text-anchor="middle">Carte</text>
+<text x="355" y="359" fill="#555" font-size="10" text-anchor="middle">indisponible</text>
+<text x="355" y="385" fill="#c8d0da" font-size="9" text-anchor="middle">Liste drones OK</text>
+<text x="355" y="438" fill="#c8d0da" font-size="11" text-anchor="middle">Smartphone</text>
+<!-- link A -->
+<line x1="194" y1="340" x2="296" y2="340" stroke="#66bb6a" stroke-width="3" marker-start="url(#ag)" marker-end="url(#ag)"/>
+<text x="245" y="330" fill="#66bb6a" font-size="11" text-anchor="middle">WiFi</text>
+<text x="245" y="358" fill="#66bb6a" font-size="10" text-anchor="middle">page HTML</text>
+<text x="245" y="371" fill="#66bb6a" font-size="10" text-anchor="middle">+ WebSocket</text>
+<!-- internet A -->
+<ellipse cx="355" cy="180" rx="80" ry="40" fill="#1a1215" stroke="#ef5350" stroke-dasharray="6 4"/>
+<text x="355" y="176" fill="#ef5350" font-size="12" font-weight="bold" text-anchor="middle">Internet</text>
+<text x="355" y="192" fill="#ef5350" font-size="10" text-anchor="middle">OSM · Météo · ADS-B</text>
+<line x1="355" y1="224" x2="355" y2="274" stroke="#ef5350" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="355" y="256" fill="#ef5350" font-size="26" font-weight="bold" text-anchor="middle">✕</text>
+<text x="30" y="490" fill="#c8d0da" font-size="12">• Le téléphone est sur le WiFi du boîtier :</text>
+<text x="40" y="507" fill="#c8d0da" font-size="12">pas de route Internet → pas de fond de carte.</text>
+<text x="30" y="530" fill="#c8d0da" font-size="12">• Sert à récupérer la page (bouton « Sauver »).</text>
+<text x="30" y="560" fill="#778" font-size="11">• Phone joined the box's WiFi: no Internet route,</text>
+<text x="40" y="575" fill="#778" font-size="11">no map tiles. Used to fetch &amp; save the page.</text>
+
+<!-- ===== Mode B : BLE + data ===== -->
+<rect x="492" y="54" width="452" height="566" rx="10" fill="#111820" stroke="#1e2a38"/>
+<text x="718" y="84" fill="#4fc3f7" font-size="17" font-weight="bold" text-anchor="middle">② Mode BLE + données mobiles</text>
+<text x="718" y="104" fill="#778" font-size="12" text-anchor="middle">usage terrain, page sauvegardée / field use, saved page</text>
+
+<use href="#drone" x="566" y="160"/><use href="#drone" x="626" y="140"/>
+<text x="596" y="190" fill="#c8d0da" font-size="11" text-anchor="middle">Balises WiFi drones</text>
+<text x="596" y="204" fill="#778" font-size="10" text-anchor="middle">FR · ODID · DJI · Parrot</text>
+<rect x="536" y="300" width="130" height="110" rx="8" fill="#1a2533" stroke="#4fc3f7"/>
+<text x="601" y="328" fill="#4fc3f7" font-size="13" font-weight="bold" text-anchor="middle">M5Stack CoreS3</text>
+<text x="601" y="346" fill="#c8d0da" font-size="11" text-anchor="middle">ESP32-S3</text>
+<text x="601" y="366" fill="#c8d0da" font-size="10" text-anchor="middle">WiFi promiscuous</text>
+<text x="601" y="380" fill="#c8d0da" font-size="10" text-anchor="middle">BLE Nordic UART</text>
+<text x="601" y="398" fill="#66bb6a" font-size="10" text-anchor="middle">scan RF entre bursts BLE</text>
+<line x1="596" y1="212" x2="598" y2="294" stroke="#ffa726" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ao)"/>
+<text x="608" y="258" fill="#ffa726" font-size="10">écoute passive</text>
+<!-- phone B -->
+<rect x="776" y="280" width="110" height="170" rx="14" fill="#1a2533" stroke="#c8d0da"/>
+<rect x="786" y="300" width="90" height="120" fill="#e8e4d8"/>
+<path d="M786,330 L876,316 M800,300 L812,420 M786,380 L876,395 M840,300 L852,420" stroke="#f3c96b" stroke-width="4"/>
+<path d="M786,355 L876,350" stroke="#ffffff" stroke-width="3"/>
+<circle cx="818" cy="342" r="5" fill="#4fc3f7"/><circle cx="854" cy="388" r="5" fill="#66bb6a"/>
+<text x="831" y="438" fill="#c8d0da" font-size="11" text-anchor="middle">Smartphone</text>
+<!-- link B BLE -->
+<line x1="670" y1="340" x2="772" y2="340" stroke="#4fc3f7" stroke-width="3" marker-start="url(#ab)" marker-end="url(#ab)"/>
+<text x="721" y="330" fill="#4fc3f7" font-size="11" text-anchor="middle">Bluetooth LE</text>
+<text x="721" y="358" fill="#4fc3f7" font-size="10" text-anchor="middle">→ trames drones</text>
+<text x="721" y="371" fill="#4fc3f7" font-size="10" text-anchor="middle">← position + heure</text>
+<!-- internet B -->
+<ellipse cx="831" cy="180" rx="80" ry="40" fill="#0f1d14" stroke="#66bb6a"/>
+<text x="831" y="170" fill="#66bb6a" font-size="12" font-weight="bold" text-anchor="middle">Internet</text>
+<text x="831" y="186" fill="#c8d0da" font-size="10" text-anchor="middle">OpenStreetMap · Leaflet</text>
+<text x="831" y="199" fill="#c8d0da" font-size="10" text-anchor="middle">Open-Meteo · AirLabs</text>
+<line x1="831" y1="274" x2="831" y2="226" stroke="#66bb6a" stroke-width="3" marker-start="url(#ag)" marker-end="url(#ag)"/>
+<text x="840" y="254" fill="#66bb6a" font-size="11">4G / 5G</text>
+<text x="506" y="490" fill="#c8d0da" font-size="12">• La page sauvegardée s'ouvre hors du WiFi</text>
+<text x="516" y="507" fill="#c8d0da" font-size="12">boîtier : les données mobiles chargent la carte.</text>
+<text x="506" y="530" fill="#c8d0da" font-size="12">• Le BLE (Web Bluetooth) apporte les drones.</text>
+<text x="506" y="560" fill="#778" font-size="11">• Saved page runs off the box's WiFi: mobile data</text>
+<text x="516" y="575" fill="#778" font-size="11">loads the map, BLE brings the drone data.</text>
+<text x="718" y="604" fill="#555" font-size="10" text-anchor="middle">Web Bluetooth : Chrome / Edge Android, desktop</text>
+</svg>
