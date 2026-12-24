@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  +=================================================================+
+  | Nom     : ogfg_logo_geo.svg                                     |
+  | Objet   : logo, Observatoire guyanais des frôlements géocroiseurs |
+  | Auteur  : Eric PERRET                                           |
+  | Date    : 24/12/2026                                            |
+  | Version : 1.0                                                   |
+  | Nature  : cas d'école, association fictive                      |
+  +=================================================================+
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Logo : Observatoire guyanais des frôlements géocroiseurs"><defs>
+<clipPath id="lgC"><circle cx="240" cy="240" r="186"/></clipPath>
+<linearGradient id="lgN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1f33"/><stop offset="1" stop-color="#1d4a57"/></linearGradient>
+<linearGradient id="lgF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c2" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c2" stop-opacity=".12"/></linearGradient>
+<path id="lgH" d="M31 240a209 209 0 0 1 418 0"/><path id="lgB" d="M20 240a220 220 0 0 0 440 0"/>
+</defs><circle cx="240" cy="240" r="236" fill="#0b2230"/><circle cx="240" cy="240" r="190" fill="#ffb36b"/><g clip-path="url(#lgC)">
+<rect width="480" height="480" fill="url(#lgN)"/>
+<path d="M230 300v-62q14-26 30-8 6-34 30-20 12-30 34-6 18-24 34 4 24-14 30 14 22-8 50 20v70z" fill="#0c2c2b"/>
+<path d="M356 300v-86m0 4q-22-14-36 4m36-4q22-16 38 2m-38-2q-10-24-28-22m28 22q10-26 30-20" fill="none" stroke="#0c2c2b" stroke-width="7" stroke-linecap="round"/>
+<rect y="296" width="480" height="184" fill="#33383d"/><rect y="296" width="480" height="5" fill="#c9553a"/>
+<path d="M190 380h44m26 0h44m26 0h44m26 0h44" stroke="#f3f0e6" stroke-width="8"/>
+<path d="M196 214L460 262V400L204 262z" fill="url(#lgF)"/><path d="M330 372q56-12 130 2v22q-70 8-130-6z" fill="#14181b" opacity=".75"/><path d="M52 116q60-40 92 6t-30 58-34-54 96-6" fill="none" stroke="#ffb36b" stroke-width="8" stroke-dasharray="3 15" stroke-linecap="round"/><path d="M60 214l58 12-32 20 40 8-34 22 46 2z" fill="#f08a35"/><path d="M128 196l44-14 42 26 12 46-24 44-50 10-40-28-6-46z" fill="#8c7466" stroke="#0d1216" stroke-width="5" stroke-linejoin="round"/><path d="M128 196l44-14 6 26-38 20-32 4z" fill="#b39a89"/><ellipse cx="140" cy="262" rx="15" ry="11" fill="#5f4c42"/><circle cx="162" cy="224" r="8" fill="#5f4c42"/><circle cx="170" cy="292" r="7" fill="#5f4c42"/><path d="M166 194l46 12" stroke="#2c211b" stroke-width="7" stroke-linecap="round"/><circle cx="196" cy="226" r="17" fill="#fffbe0" stroke="#2c211b" stroke-width="5"/><circle cx="196" cy="274" r="17" fill="#fffbe0" stroke="#2c211b" stroke-width="5"/><g transform="translate(4 20) scale(.94)">
+<g stroke="#0d1216" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M300 352q-30-6-34 22 14 12 40 8M378 352q32-6 36 22-14 12-42 8" fill="#2457d6"/>
+<path d="M306 326q-24 14-22 50M372 326q26 14 24 50" fill="none" stroke="#0d1216" stroke-width="17"/><path d="M306 326q-24 14-22 50M372 326q26 14 24 50" fill="none" stroke="#2f6bf0" stroke-width="9"/>
+<path d="M284 376l-15 7m15-7l-4 11m4-11l10 9M396 376l15 7m-15-7l4 11m-4-11l-10 9" fill="none"/>
+<path d="M296 322q0-34 43-34t43 34q6 58-43 58t-43-58z" fill="#f6c61b"/>
+<path d="M286 286q-8-44 53-44t53 44q0 34-53 34t-53-34z" fill="#f6c61b"/>
+</g>
+<path d="M308 330q14 6 10 24-14 4-16-12zM352 344q18-4 20 8-8 18-20 10zM334 352q8 0 7 12-9 5-11-3zM378 270q10 8 8 20-12-2-14-12z" fill="#10161a"/>
+<path d="M317 296q22-17 45 0 6 24-11 21-11-7-23 0-17 3-11-21z" fill="#5c1020" stroke="#0d1216" stroke-width="4" stroke-linejoin="round"/>
+<path d="M320 298q9 6 14-1t14 0 12 0" fill="none" stroke="#fff" stroke-width="3"/>
+<circle cx="309" cy="244" r="29" fill="#fff" stroke="#0d1216" stroke-width="5"/><circle cx="370" cy="244" r="29" fill="#fff" stroke="#0d1216" stroke-width="5"/>
+<circle cx="293" cy="246" r="5.5" fill="#0d1216"/><circle cx="354" cy="246" r="5.5" fill="#0d1216"/>
+<path d="M326 236l8 4M328 254l7-2M387 234l8 3M388 254l7-1" stroke="#d5303a" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M288 208q12-12 28-9M392 208q-12-12-28-9" fill="none" stroke="#f6c61b" stroke-width="7" stroke-linecap="round"/>
+<path d="M412 226q10 13 0 19-11-6 0-19zM408 262q8 10 0 15-9-5 0-15zM276 204q7 9 0 14-8-5 0-14z" fill="#8fdcf5"/>
+<path d="M270 300q-6 8 0 16M260 296q-8 12 0 24M408 300q6 8 0 16M418 296q8 12 0 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+</g></g>
+<g font-family="'DIN Condensed','Arial Narrow','Liberation Sans Narrow',Arial,sans-serif" font-weight="700" fill="#f3f7f8" text-anchor="middle"><text font-size="28" textLength="600" lengthAdjust="spacingAndGlyphs"><textPath href="#lgH" startOffset="50%">OBSERVATOIRE GUYANAIS DES FRÔLEMENTS GÉOCROISEURS</textPath></text><text font-size="24" letter-spacing="3" fill="#ffb36b"><textPath href="#lgB" startOffset="50%">OGFG · CAS D’ÉCOLE, ASSOCIATION FICTIVE</textPath></text></g></svg>
