@@ -1,132 +1,151 @@
 <!--
   Name     : README.md
-  Purpose  : Overview of the sstv repository (SSTV transmission and reception)
+  Purpose  : DroneRX overview — passive drone detection and identification (English)
   Author   : Eric PERRET
-  Date     : 2026-12-25
-  Version  : 2.2
-  License  : CC BY-NC 4.0
+  Date     : 2026-12-11
+  Version  : 3.8.0
+  Code     : drone_rx_v3.ino V3.8 — drone_page.h V3.7
+  License  : CC BY-NC 4.0 — commercial use forbidden without the author's written permission (eperret@azs.fr)
 -->
+# DroneRX — Passive Drone Detection & Identification
 
-# 📻 SSTV — the room is no longer an excuse
+🇫🇷 Version française : [LISEZMOI.md](LISEZMOI.md)
 
-🇫🇷 [Version française : LISEZMOI.md](LISEZMOI.md)
+**M5Stack CoreS3 (ESP32-S3) — Autonomous passive RF scanner — firmware V3.8 / page V3.7**
 
-> **Unless I am mistaken, the first analogue SSTV decoder that measures the room and corrects its echo live.**
-> In a web page. On a phone. Without a single library.
+DroneRX detects and identifies drones in real time by passively listening to regulatory WiFi beacons — no cloud, no external dependency.
 
-Slow Scan Television has been sending pictures through sound for more than half a century. All that time, custom has been adamant: echo blurs the picture, use a cable.
-
-We chose to listen to the room instead.
-
-▶️ **[Transmit](https://ericperret.github.io/sstv/sstv_tx_multimode_v4.html#tx)** · ▶️ **[Receive](https://ericperret.github.io/sstv/sstv_tx_multimode_v4.html#rx)**
+<p align="center">
+  <img src="page_ble_carte.jpg" alt="DroneRX page — BLE mode, OpenStreetMap" width="300">
+  &nbsp;&nbsp;
+  <img src="page_wifi_sans_internet.jpg" alt="DroneRX page — WiFi AP, no Internet" width="300">
+</p>
+<p align="center"><sub>
+Left: BLE + mobile data, OpenStreetMap, 2 FR drones (« Simu » mode). Right: page served over WiFi AP, no Internet — no map, drone list still available.
+</sub></p>
 
 ---
 
-## Proof by adversity
+## Links
 
-![Picture received through a microphone, with room echo and air-conditioning noise](photo_rx_echo_clim.png)
+![WiFi AP / BLE + mobile data links](liaisons.svg)
 
-*Real microphone reception: room echo, air conditioning running. No cable was harmed in the making of this picture.*
+The box offers two links to the phone:
 
-## The principle, for mere mortals
+1. **WiFi AP `drone.local`**: the phone joins the box's WiFi. That network has no Internet access, so there are no OpenStreetMap tiles, no weather and no ADS-B. This mode is used to load the page and save it on the phone (**Sauver** button). Drone data flows over WebSocket (`ws://drone.local:81`).
+2. **BLE + mobile data**: the saved page is opened off the box's WiFi. The phone's 4G/5G loads Leaflet, the OpenStreetMap tiles, Open-Meteo and AirLabs. Bluetooth LE (Web Bluetooth, Nordic UART) carries the drone frames. In return it sends the phone's position and time to the box, which uses them to timestamp the beacons it transmits.
 
-1. **The transmitter introduces itself.** It plays 5 s of a white noise the receiver knows by heart, once before the picture, once after.
-2. **The receiver examines the room.** It compares what it hears with what was sent and derives the room response: reverberation, share of direct sound, clock error.
-3. **The room vanishes.** A 330 ms filter brings the echoes back in phase with the direct sound, then runs live on the whole picture.
-4. **The second noise has the last word.** In Robot36 it closes the picture, which is processed again with both measurements, sliding from one to the other from top to bottom, because hands shake and rooms change. The better version stays. Nothing to touch.
-5. **Nothing is thrown away.** We listen, we process. We do not filter upstream to make life easier downstream.
+> Web Bluetooth: Chrome / Edge on Android and desktop. Not available on iOS Safari.
 
-Between the two noises, the VIS code and the picture remain strictly standard.
+---
 
-## And if nobody measured the room?
+## Features
 
-The **🧠 Find the room** button derives it, after STOP, from the picture itself: no measurement signal, a computation spread over every processor core, a picture that improves at each step. Robot36 only, modesty having some rights after all.
+### Passive RF Scanner
+- **4 protocols**: FR (SGDSN 6A:5C:35), ASTM F3411 ODID (FA:0B:BC), DJI DroneID (26:37:12), Parrot (90:3A:E6)
+- **DJI decoder** matching the WiFi DroneID format: lat/lon in radians×1e7, Home position, serial number (sub-command 0x11)
+- **ODID**: ASTM F3411 aircraft type (0..15), geometric altitude (barometric fallback), vertical speed
+- **Drones without position** are listed and displayed; missing fields are kept from the previous frame
+- **3 scan modes**: Detection (channels 1–14), Classic (1, 6, 11), Tracking (active channels only), 1 s dwell per channel
+- **Real-time SDR waterfall** on screen — RSSI per channel, colour-coded by protocol
+- **Melodic beep** on each newly detected drone
 
-## A few figures, since one must
+### Connectivity
+- **WiFi Access Point**: SSID `drone.local`, captive portal, custom DHCP (client hostname), DNS (NODATA reply except A/IN), mDNS
+- **BLE (Web Bluetooth)**: bidirectional link over Nordic UART Service, notifications split at MTU-3, 1024-byte buffer (no truncated message)
+- **RF scan between BLE bursts**: no detection loss
+- **Zero pairing**: direct BLE connection, no PIN, no bonding
 
-| Trial | Result |
+### Standalone HTML Page
+- Served by the ESP32 through the captive portal, can be saved locally for offline use
+- **Leaflet map** (OpenStreetMap) with drone position, track and altitude
+- **Trajectory prediction** and anti-collision alert (200 m threshold around the operator)
+- **Conn / Info / Weather / Drones tabs**: per-drone details, real-time weather and wind aloft (Open-Meteo), ADS-B aircraft (AirLabs)
+- **« myself » tag**: operator position marker (automatic GPS + manual placement)
+- **Simu mode**: two simulated FR drones, to test the page without the box
+- Phone position + time sent to the box every 2 s
+
+### Beacon TX
+- Simultaneous **FR + ODID** beacons on channel 6
+- Operator ID entered with the **touch keyboard** or from the page (**TX Config**)
+- Broadcast ID: public part only (without the secret « -xxx » suffix)
+- FR: 2-byte course (0–359°), height / take-off; ODID System and Location timestamped with the phone's time
+- ID stored persistently in NVS
+
+### Display & UI
+- Touch screen with state navigation: Splash → WiFi Scan → Portal → Help → Mode Select → Sniff
+- Portal screen: touch = go to modes even with no client
+- Battery, active transport (BLE connected / WiFi AP / BLE waiting), per-protocol counters
+- Automatic sleep after 5 min of BLE inactivity, wake on touch
+- Touch buttons: Power Off, Reboot, Mode
+
+---
+
+## Architecture
+
+```
+M5Stack CoreS3
+├── WiFi AP (drone.local)        → serves the HTML page + captive portal
+│   ├── Custom DHCP              → IP + client hostname
+│   ├── Catch-all DNS            → captive portal redirect
+│   └── HTTP :80 / WebSocket :81 → Leaflet page + real-time data
+│
+├── BLE (Nordic UART)            → drone frames to browser (Web Bluetooth)
+│   ├── ← phone position + time  → TX beacon timestamps
+│   └── RF scan between bursts   → no detection loss
+│
+├── Promiscuous mode             → passive WiFi channel listening
+│   ├── 4-protocol OUI parsing   → drone identification
+│   └── RSSI waterfall           → real-time spectrum view
+│
+└── Beacon TX (FR+ODID)          → identification beacon transmission
+```
+
+## Files
+
+| File | Role |
 |---|---|
-| Real capture, phone held in a trembling hand, closing noise | Sync signal-to-noise ratio raised from 6 to 11 dB |
-| The same, reception started in mid-picture | Received part corrected and put back in its place |
-| "Find the room" on two real captures, no measurement signal | 113 and 220 sync pulses out of 240, in about 6 s on 2 cores |
-| Gestures needed during reception | 0 |
-| Libraries used | 0 |
-| Cables recommended | 0 |
+| `drone_rx_v3.ino` | Firmware V3.8 — scanner, AP, BLE, captive portal, waterfall, TX |
+| `drone_page.h` | Embedded HTML/JS/CSS page V3.7 (PROGMEM) — Leaflet map, weather, ADS-B, Simu |
+| `liaisons.svg` | WiFi AP / BLE + mobile data link diagram |
+| `page_*.jpg` | Page screenshots (Simu mode) |
+| `obd_can_bridge.ino`, `obd_build.sh` | Side project: OBD/CAN bridge (Seeed XIAO ESP32-S3 + MCP2515), independent from DroneRX |
 
-## Transmission (TX)
+## Hardware
 
-![TX tab, version 8.1](screenshot_sstv_tx_8.1.png)
+- **M5Stack CoreS3** (ESP32-S3, 320×240 touch screen, battery, speaker)
+- No additional hardware required
 
-| Feature | Description |
-|---|---|
-| Modes | Robot36, Robot72, Martin M1 / M2, Scottie S1 / S2, PD90, PD120, PD160, PD180, PD240 |
-| Sequence | 1,900 Hz 1 s, white noise 5 s, VIS, picture, white noise 5 s |
-| Options | None: the right one is already chosen |
-| Accuracy | Sample-accurate timing (Robot36 line = 150.000 ms) |
-| Output | "Transmit": straight to the loudspeaker; or PCM 16-bit mono 44.1 kHz WAV |
+## Build
 
-## Reception (RX)
+- **Core**: arduino-esp32 **3.x** (required) — tested 3.3.12 + M5Unified 0.2.25
+- **Board**: ESP32S3 Dev Module
+- **USB CDC**: Enabled
+- **PSRAM**: OPI
+- **Flash**: 16MB QIO
+- **Partition**: **16M Flash (3MB APP/9.9MB FATFS) — mandatory** (binary ~1.5 MB > 1.2 MB of the default scheme)
+- **Libraries**: M5Unified, ESPmDNS, BLE (built into Arduino ESP32)
+- `drone_rx_v3.ino` and `drone_page.h` in the same sketch folder
 
-![RX tab, version 8.1: simulated echo, measured then corrected](screenshot_sstv_rx_8.1.png)
+## Usage
 
-| Feature | Description |
-|---|---|
-| Microphone | START, and reception begins; automatic gain on, browser echo cancellation and noise suppression off |
-| WAV as microphone | A recording replayed through the same chain, in real time or eight times faster |
-| Modes | Recognised by the VIS code, otherwise by the sync pulses; family can be forced, never has to be; B&W variant of every mode |
-| Synchronisation | Predictive line clock: a drowned sync does not break the picture, an audio gap is realigned |
-| Room sheet | Echogram, RT60 reverberation time, direct / reverberant ratio, clock error in ppm |
-| Received pictures | Stored as thumbnails as they arrive, in every mode, kept 24 h in the browser |
-| Output | "Save PNG" for those that deserve it; WAV recording of the microphone |
+1. Flash the firmware on the M5Stack CoreS3
+2. The device boots on the splash screen — touch to continue
+3. Join the `drone.local` WiFi (password: `drone.local`)
+4. The captive portal opens the detection page
+5. Save the page on the phone (**Sauver** button or browser menu)
+6. Leave the box's WiFi (mobile data on), open the saved page, **BLE Connect** → OpenStreetMap + live drones
+7. Pick the scan mode on the screen: Detection, Classic or Tracking
 
-## Our illustrious predecessors
+---
 
-Using a known signal to correct the channel is an old and respectable idea: modems, GSM and analogue television, with its [ghost-canceling reference](https://en.wikipedia.org/wiki/Ghost-canceling_reference), have long relied on it. Someone still had to introduce it to SSTV. Done.
-
-Did we miss prior art? [Open an issue](https://github.com/ericperret/sstv/issues): we enjoy competition.
-
-## Versions
-
-All files are at the root of the repository; each approved version is tagged (`tx-4.2`, `rx-1.8`, `diag-2.0`…). The former decoder address redirects to the single page.
-
-## Amateur radio
-
-SSTV is used by radio amateurs to send images over HF / VHF. These tools let you experiment without a transmitter, through an audio cable or acoustic coupling; transmitting on amateur bands still requires a licence.
-
-## History
-
-| Version | Change |
-|---|---|
-| 2026-10-17 | Files renamed without copy suffix, header blocks, home page fixed, README / LISEZMOI rewritten |
-| 2026-10-17 | Transmitter 4.1: standard VIS, exact timing, Robot36 fixed. Decoder 1.1: VIS detection, any WAV format, Robot36 sync tracking. Validated against an external decoder and ARISS / PySSTV recordings (Robot36 only) |
-| 2026-10-17 | Decoder 1.2: live microphone reception on the same decoding chain as files (Robot36 VIS, sync tracking, measured clock), tested on simulated acoustic coupling |
-| 2026-10-17 | Decoder 1.3: microphone left at its default settings (browser processing off only on request), level meter in dBFS, recording of the microphone capture to WAV |
-| 2026-10-17 | Decoder 1.4: no log displayed; microphone tab simplified: Robot36 only, start on regular sync pulses (VIS optional), touch-friendly audio processing toggle usable during capture, level meter -90 to 0 dBFS, capture recording below the image |
-| 2026-10-17 | Decoder 1.5: microphone reception starts on START without waiting for VIS or sync, runs continuously until STOP (images follow one another), locks on the first sync found; a Robot36 VIS realigns the image to the top |
-| 2026-10-17 | Decoder 1.6: microphone with echo cancellation and noise suppression off, automatic gain (preamp) on with a button to turn it off; PNG and WAV downloads fixed on Chrome Android |
-| 2026-10-18 | Approved: transmitter 4.1, decoder 1.6. In progress in dev/: transmitter 4.2 (Robot72 fixed, PD90 / PD160 / PD240), decoder 1.7 (all modes with sync tracking, microphone family selector, 5-minute buffer re-decoded by tapping the image) |
-| 2026-10-18 | Approved: diagnostic 2.0 |
-| 2026-10-18 | In progress in dev/: decoder 1.8, file tab with the built-in diagnostic: opening a WAV runs the measurements and decodes at once when the mode is known (VIS or chosen); automatic frequency correction (AFC) measured on the VIS leader and the sync pulses, up to ±250 Hz; Analyse / Decode buttons, manual Doppler, waveform and spectrogram removed |
-| 2026-10-18 | Approved: transmitter 4.2, decoder 1.8 |
-| 2026-10-18 | In progress in dev/: decoder 1.9, microphone with all browser processing off, automatic gain (preamp) included; preamp button removed |
-| 2026-10-18 | In progress in dev/: decoder 1.10, B&W variant of every mode (same signal, luminance only: transmitted Y for Robot and PD, BT.601 luminance of R, G, B for Martin and Scottie), each mode followed by its B&W variant when tapping the image, B&W variants in the file mode selector; transmitter 4.3, non-standard "Robot36 B&W" removed |
-| 2026-10-18 | In progress in dev/: decoder 1.11, microphone state checked without a permission prompt: START greyed out when no microphone, access denied or non-secure page, reason shown on click and on start failure; capture falls back to ScriptProcessor when the AudioWorklet cannot load (page opened as a local file) |
-| 2026-10-18 | In progress in dev/: decoder 1.12 and transmitter 4.4, interface in French or English after the browser language (no setting); transmitter layout adapted to phones |
-| 2026-10-18 | AZS visual identity on all pages (stable and dev/): slate / amber / cyan palette, AZS band linking back to www.azs.fr, system fonts; no functional change; screenshots refreshed |
-| 2026-12-25 | In progress in dev/: decoder 1.13, weak signals: mode recognised without VIS by folding the sync pulses (file and microphone), "Automatic" at the microphone with family or sub-mode forced only if wanted; matched filter on the sync pulse and predictive line clock (missing sync predicted, audio gap realigned); narrow or wide reading band after the signal-to-noise ratio; AFC at the microphone; sync S/N displayed |
-| 2026-12-25 | SSTV 5.0: transmitter 4.4 and decoder 1.13 on a single page, sstv_tx_multimode_v4.html (#tx, #rx, #micro); dev/ folder removed, everything at the root |
-| 2026-12-25 | SSTV 8.1: room echo measured on white noise sent before the picture and corrected live; "Find the room" after STOP, without a measurement signal (Robot36); WAV replayed as microphone; microphone-only reception, transmission without options |
-| 2026-12-25 | SSTV 8.6: one white noise before the picture and one after; in Robot36 the second closes the picture and corrects it unattended; transmission straight to the loudspeaker; received pictures as thumbnails, kept 24 h |
+**AH & EPERRET** — [eperret@azs.fr](mailto:eperret@azs.fr)
 
 ## License
 
 **Free for non-commercial use** — [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), with mandatory credit of the source and the author:
 
-> sstv — Eric PERRET — https://github.com/ericperret/sstv
+> DroneRX — Eric PERRET — https://github.com/ericperret/DroneRX
 
 Any commercial use is forbidden without the author's written permission, requested by e-mail: **eperret@azs.fr**.
 Full terms (French / English): [LICENSE](LICENSE).
-
-## Author
-
-**Eric PERRET** — [GitHub](https://github.com/ericperret)
