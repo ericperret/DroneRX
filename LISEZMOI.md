@@ -1,151 +1,132 @@
 <!--
   Nom      : LISEZMOI.md
-  Objet    : présentation de DroneRX — détection et identification passive de drones (français)
+  Objet    : Présentation du dépôt sstv (émission et réception SSTV)
   Auteur   : Eric PERRET
-  Date     : 2026-12-11
-  Version  : 3.8.0
-  Code     : drone_rx_v3.ino V3.8 — drone_page.h V3.7
-  Licence  : CC BY-NC 4.0 — usage commercial interdit sans autorisation écrite de l'auteur (eperret@azs.fr)
+  Date     : 2026-12-25
+  Version  : 2.2
+  Licence  : CC BY-NC 4.0
 -->
-# DroneRX — Détection et identification passive de drones
 
-🇬🇧 English version: [README.md](README.md)
+# 📻 SSTV — la pièce n'est plus une excuse
 
-**M5Stack CoreS3 (ESP32-S3) — Scanner RF passif autonome — firmware V3.8 / page V3.7**
+🇬🇧 [English version: README.md](README.md)
 
-DroneRX détecte et identifie les drones en temps réel par écoute passive des balises WiFi réglementaires, sans cloud ni dépendance externe.
+> **Sauf erreur de ma part, le premier décodeur SSTV analogique qui mesure la pièce et corrige son écho en direct.**
+> Dans une page web. Sur un téléphone. Sans librairie.
 
-<p align="center">
-  <img src="page_ble_carte.jpg" alt="Page DroneRX — mode BLE, carte OpenStreetMap" width="300">
-  &nbsp;&nbsp;
-  <img src="page_wifi_sans_internet.jpg" alt="Page DroneRX — WiFi AP, sans Internet" width="300">
-</p>
-<p align="center"><sub>
-Gauche : mode BLE + données mobiles, carte OpenStreetMap, 2 drones FR (mode « Simu »). Droite : page servie en WiFi AP, sans Internet — carte indisponible, liste des drones conservée.
-</sub></p>
+La télévision à balayage lent transmet des images par le son depuis plus d'un demi-siècle. Tout ce temps, l'usage a été formel : l'écho brouille l'image, prenez un câble.
+
+Nous avons préféré écouter la pièce.
+
+▶️ **[Émettre](https://ericperret.github.io/sstv/sstv_tx_multimode_v4.html#tx)** · ▶️ **[Recevoir](https://ericperret.github.io/sstv/sstv_tx_multimode_v4.html#rx)**
 
 ---
 
-## Liaisons
+## La preuve par l'adversité
 
-![Schéma des liaisons WiFi AP / BLE + données mobiles](liaisons.svg)
+![Image reçue au micro, avec l'écho de la pièce et le bruit de la climatisation](photo_rx_echo_clim.png)
 
-Le boîtier a deux liaisons possibles avec le smartphone :
+*Réception réelle au micro : écho de la pièce et climatisation en marche. Aucun câble n'a été maltraité pendant cette prise de vue.*
 
-1. **WiFi AP `drone.local`** : le téléphone rejoint le WiFi du boîtier. Ce réseau n'a pas d'accès Internet, donc pas de fond de carte OpenStreetMap, ni de météo, ni d'ADS-B. Ce mode sert à charger la page puis à l'enregistrer sur le téléphone (bouton **Sauver**). Les données des drones passent par WebSocket (`ws://drone.local:81`).
-2. **BLE + données mobiles** : on ouvre la page enregistrée sans être sur le WiFi du boîtier. La 4G/5G du téléphone charge Leaflet, les tuiles OpenStreetMap, Open-Meteo et AirLabs. Le Bluetooth LE (Web Bluetooth, Nordic UART) apporte les trames des drones. En retour, il envoie au boîtier la position et l'heure du téléphone, qui servent à horodater les balises émises.
+## Le principe, exposé aux mortels
 
-> Web Bluetooth : Chrome / Edge sur Android et ordinateur. Non disponible sur Safari iOS.
+1. **L'émetteur se présente.** Il joue 5 s d'un bruit blanc que le récepteur connaît par cœur, une fois avant l'image, une fois après.
+2. **Le récepteur ausculte la pièce.** Il compare ce qu'il entend à ce qui a été émis et en déduit la réponse de la pièce : réverbération, part de son direct, écart d'horloge.
+3. **La pièce s'efface.** Un filtre de 330 ms remet les échos en phase avec le son direct, puis s'applique en direct à toute l'image.
+4. **Le second bruit a le dernier mot.** En Robot36, il clôt l'image : elle est reprise avec les deux mesures, en passant de l'une à l'autre du haut vers le bas, car une main tremble et une pièce change. La meilleure version reste. Sans toucher à rien.
+5. **Rien n'est jeté.** On écoute, on traite. On ne filtre pas en amont pour se simplifier la vie en aval.
 
----
+Entre les deux bruits, le code VIS et l'image restent strictement standard.
 
-## Fonctionnalités
+## Et si personne n'a mesuré la pièce ?
 
-### Scanner RF passif
-- **4 protocoles** : FR (SGDSN 6A:5C:35), ASTM F3411 ODID (FA:0B:BC), DJI DroneID (26:37:12), Parrot (90:3A:E6)
-- **Décodeur DJI** conforme au format DroneID WiFi : lat/lon en radians×1e7, position Home, n° de série (sous-commande 0x11)
-- **ODID** : type d'aéronef ASTM F3411 (0..15), altitude géométrique (barométrique en repli), vitesse verticale
-- **Drones sans position** listés et affichés ; les champs manquants sont repris de la trame précédente
-- **3 modes de scan** : Detection (canaux 1–14), Classic (1, 6, 11), Tracking (canaux actifs uniquement), 1 s par canal
-- **Waterfall SDR** temps réel sur l'écran — RSSI par canal avec code couleur par protocole
-- **Beep mélodique** à chaque nouveau drone détecté
+Le bouton **🧠 Retrouver la pièce** la déduit, après STOP, de l'image elle-même : aucun signal de mesure, un calcul réparti sur tous les cœurs du processeur, une image qui s'améliore à chaque progrès. Robot36 seulement, la modestie ayant tout de même ses droits.
 
-### Connectivité
-- **Point d'accès WiFi** : SSID `drone.local`, captive portal, DHCP maison (hostname client), DNS (réponse NODATA hors A/IN), mDNS
-- **BLE (Web Bluetooth)** : lien bidirectionnel via Nordic UART Service, notifications découpées à MTU-3, tampon 1024 o (aucun message tronqué)
-- **Scan RF entre les bursts BLE** : pas de perte de détection
-- **Zéro pairing** : connexion BLE directe, sans PIN, sans appairage
+## Quelques chiffres, puisqu'il en faut
 
-### Page HTML autonome
-- Servie par l'ESP32 via le captive portal, sauvegardable localement pour usage hors-ligne
-- **Carte Leaflet** (OpenStreetMap) avec position, trajectoire et altitude des drones
-- **Prédiction de trajectoire** et alerte anticollision (seuil 200 m autour de l'opérateur)
-- **Onglets Conn / Info / Météo / Drones** : détail par drone, météo temps réel et vent en altitude (Open-Meteo), avions ADS-B (AirLabs)
-- **Tag « myself »** : marqueur position opérateur (GPS auto + placement manuel)
-- **Mode Simu** : deux drones FR simulés, pour tester la page sans boîtier
-- Position + heure du téléphone envoyées au boîtier toutes les 2 s
-
-### Émission balise
-- Émission de balises **FR + ODID** simultanées sur canal 6
-- Saisie de l'ID exploitant via **clavier tactile** ou depuis la page (**TX Config**)
-- ID diffusé : partie publique seule (sans le suffixe secret « -xxx »)
-- FR : route sur 2 octets (0–359°), hauteur / décollage ; ODID System et Location horodatés à l'heure du téléphone
-- Stockage NVS persistant de l'ID
-
-### Écran et interface
-- Écran tactile avec navigation par états : Splash → Scan WiFi → Portal → Help → Mode Select → Sniff
-- Écran portail : toucher = passer aux modes même sans client
-- Affichage batterie, transport actif (BLE connecté / AP WiFi / BLE en attente), compteurs par protocole
-- Veille automatique après 5 min d'inactivité BLE, réveil au toucher
-- Boutons tactiles : Power Off, Reboot, Mode
-
----
-
-## Architecture
-
-```
-M5Stack CoreS3
-├── WiFi AP (drone.local)        → sert la page HTML + captive portal
-│   ├── DHCP maison              → attribution IP + hostname client
-│   ├── DNS catchall             → redirection captive portal
-│   └── HTTP :80 / WebSocket :81 → page Leaflet + données temps réel
-│
-├── BLE (Nordic UART)            → trames drones vers navigateur (Web Bluetooth)
-│   ├── ← position + heure tél.  → horodatage des balises TX
-│   └── Scan RF entre bursts     → pas de perte de détection
-│
-├── Mode promiscuous             → écoute passive canaux WiFi
-│   ├── Parsing OUI 4 protocoles → identification drone
-│   └── Waterfall RSSI           → visualisation spectre en temps réel
-│
-└── Beacon TX (FR+ODID)          → émission balise identification
-```
-
-## Fichiers
-
-| Fichier | Rôle |
+| Épreuve | Résultat |
 |---|---|
-| `drone_rx_v3.ino` | Firmware V3.8 — scanner, AP, BLE, captive portal, waterfall, TX |
-| `drone_page.h` | Page HTML/JS/CSS V3.7 embarquée (PROGMEM) — carte Leaflet, météo, ADS-B, Simu |
-| `liaisons.svg` | Schéma des liaisons WiFi AP / BLE + données mobiles |
-| `page_*.jpg` | Copies d'écran de la page (mode Simu) |
-| `obd_can_bridge.ino`, `obd_build.sh` | Projet annexe : passerelle OBD/CAN (Seeed XIAO ESP32-S3 + MCP2515), indépendant de DroneRX |
+| Capture réelle, téléphone tenu d'une main tremblante, bruit de fin | Signal / bruit des synchros porté de 6 à 11 dB |
+| La même, réception commencée en pleine image | Partie reçue corrigée et remise à sa place |
+| « Retrouver la pièce » sur deux captures réelles, sans mesure | 113 et 220 synchros sur 240, en 6 s environ sur 2 cœurs |
+| Gestes nécessaires pendant la réception | 0 |
+| Librairies utilisées | 0 |
+| Câbles recommandés | 0 |
 
-## Matériel
+## Émission (TX)
 
-- **M5Stack CoreS3** (ESP32-S3, écran tactile 320×240, batterie, haut-parleur)
-- Aucun matériel additionnel requis
+![Onglet TX, version 8.1](screenshot_sstv_tx_8.1.png)
 
-## Compilation
+| Fonction | Description |
+|---|---|
+| Modes | Robot36, Robot72, Martin M1 / M2, Scottie S1 / S2, PD90, PD120, PD160, PD180, PD240 |
+| Séquence | 1 900 Hz 1 s, bruit blanc 5 s, VIS, image, bruit blanc 5 s |
+| Options | Aucune : la bonne est déjà choisie |
+| Précision | Temps exact à l'échantillon (ligne Robot36 = 150,000 ms) |
+| Sortie | « Émettre » : directement au haut-parleur ; ou WAV PCM 16 bits mono 44,1 kHz |
 
-- **Core** : arduino-esp32 **3.x** (requis) — testé 3.3.12 + M5Unified 0.2.25
-- **Board** : ESP32S3 Dev Module
-- **USB CDC** : Enabled
-- **PSRAM** : OPI
-- **Flash** : 16MB QIO
-- **Partition** : **16M Flash (3MB APP/9.9MB FATFS) — obligatoire** (binaire ~1,5 Mo > 1,2 Mo du schéma par défaut)
-- **Librairies** : M5Unified, ESPmDNS, BLE (intégrée à Arduino ESP32)
-- `drone_rx_v3.ino` et `drone_page.h` dans le même dossier de sketch
+## Réception (RX)
 
-## Utilisation
+![Onglet RX, version 8.1 : écho simulé, mesuré puis corrigé](screenshot_sstv_rx_8.1.png)
 
-1. Flasher le firmware sur le M5Stack CoreS3
-2. L'appareil démarre sur l'écran splash — toucher pour continuer
-3. Se connecter au WiFi `drone.local` (mot de passe : `drone.local`)
-4. Le captive portal ouvre la page de détection
-5. Enregistrer la page sur le téléphone (bouton **Sauver** ou menu du navigateur)
-6. Quitter le WiFi du boîtier (données mobiles actives), ouvrir la page enregistrée, **BLE Connect** → carte OpenStreetMap + drones en direct
-7. Choisir le mode de scan sur l'écran : Detection, Classic ou Tracking
+| Fonction | Description |
+|---|---|
+| Micro | START, et la réception commence ; gain automatique actif, annulation d'écho et réduction de bruit du navigateur coupées |
+| WAV comme au micro | Un enregistrement rejoué dans la même chaîne, en temps réel ou huit fois plus vite |
+| Modes | Reconnus au code VIS, sinon aux synchros ; famille imposable, jamais obligatoire ; variante N&B de chaque mode |
+| Synchronisation | Horloge de ligne prédictive : une synchro noyée ne casse pas l'image, une coupure du son est recalée |
+| Fiche de la pièce | Échogramme, durée de réverbération RT60, rapport direct / réverbéré, écart d'horloge en ppm |
+| Images reçues | Rangées en vignettes au fil de l'eau, dans tous les modes, gardées 24 h dans le navigateur |
+| Sortie | « Sauvegarder PNG » pour celles qui le méritent ; capture du micro en WAV |
 
----
+## Nos illustres prédécesseurs
 
-**AH & EPERRET** — [eperret@azs.fr](mailto:eperret@azs.fr)
+L'idée d'un signal connu pour corriger le canal est ancienne et respectable : les modems, le GSM et la télévision analogique, avec sa [référence anti-fantôme](https://en.wikipedia.org/wiki/Ghost-canceling_reference), l'emploient depuis longtemps. Il restait à la présenter à la SSTV. C'est fait.
+
+Une antériorité nous aurait échappé ? [Ouvrez un ticket](https://github.com/ericperret/sstv/issues) : nous aimons la concurrence.
+
+## Versions
+
+Tous les fichiers sont à la racine du dépôt ; chaque version approuvée porte une étiquette (`tx-4.2`, `rx-1.8`, `diag-2.0`…). L'ancienne adresse du décodeur renvoie vers la page unique.
+
+## Radioamateurisme
+
+La SSTV sert aux radioamateurs pour transmettre des images en HF / VHF. Ces outils permettent d'expérimenter sans émetteur, par câble audio ou couplage acoustique ; l'émission sur les bandes radioamateurs reste soumise à licence.
+
+## Historique
+
+| Version | Évolution |
+|---|---|
+| 2026-10-17 | Fichiers renommés sans suffixe de copie, cartouches, page d'accueil corrigée, README / LISEZMOI réécrits |
+| 2026-10-17 | Émetteur 4.1 : VIS normalisé, temps exact, Robot36 corrigé. Décodeur 1.1 : détection VIS, tout format WAV, suivi de synchro Robot36. Validé par un décodeur externe et des enregistrements ARISS / PySSTV (Robot36 seul) |
+| 2026-10-17 | Décodeur 1.2 : réception micro sur la même chaîne que les fichiers (VIS, suivi de synchro et horloge mesurée Robot36), testée en couplage acoustique simulé |
+| 2026-10-17 | Décodeur 1.3 : micro laissé dans ses réglages par défaut (traitements du navigateur coupés sur demande), jauge de niveau en dBFS, enregistrement de la capture micro en WAV |
+| 2026-10-17 | Décodeur 1.4 : aucun journal affiché ; onglet micro épuré : Robot36 seul, démarrage sur les synchros (VIS facultatif), bouton tactile des traitements audio utilisable pendant la capture, jauge -90 à 0 dBFS, enregistrement de la capture sous l'image |
+| 2026-10-17 | Décodeur 1.5 : réception micro lancée au clic sur START sans attendre VIS ni synchro, en continu jusqu'à STOP (les images s'enchaînent), accrochage sur la première synchro trouvée ; un VIS Robot36 recale l'image en haut |
+| 2026-10-17 | Décodeur 1.6 : micro avec annulation d'écho et réduction de bruit coupées, préampli (gain automatique) actif avec un bouton pour le couper ; téléchargement PNG et WAV corrigé sur Chrome Android |
+| 2026-10-18 | Approuvé : émetteur 4.1, décodeur 1.6. En cours dans dev/ : émetteur 4.2 (Robot72 corrigé, PD90 / PD160 / PD240), décodeur 1.7 (tous les modes avec suivi de synchro, choix de la famille au micro, tampon de 5 minutes redécodé en touchant l'image) |
+| 2026-10-18 | Approuvé : diagnostic 2.0 |
+| 2026-10-18 | En cours dans dev/ : décodeur 1.8, onglet fichier avec le diagnostic intégré : ouvrir un WAV lance les mesures et décode aussitôt si le mode est connu (VIS ou choisi) ; correction de fréquence automatique (AFC) mesurée sur l'amorce du VIS et les synchros, jusqu'à ±250 Hz ; boutons Analyser / Décoder, Doppler manuel, forme d'onde et spectrogramme supprimés |
+| 2026-10-18 | Approuvé : émetteur 4.2, décodeur 1.8 |
+| 2026-10-18 | En cours dans dev/ : décodeur 1.9, micro avec tous les traitements du navigateur coupés, gain automatique (préampli) compris ; bouton Préampli supprimé |
+| 2026-10-18 | En cours dans dev/ : décodeur 1.10, variante N&B de chaque mode (même signal, luminance seule : Y transmis pour Robot et PD, luminance BT.601 des voies R, V, B pour Martin et Scottie), chaque mode suivi de sa variante N&B au toucher de l'image, variantes N&B dans le sélecteur du mode fichier ; émetteur 4.3, « Robot36 N&B » non standard retiré |
+| 2026-10-18 | En cours dans dev/ : décodeur 1.11, état du micro vérifié sans demande d'autorisation : START grisé si micro absent, accès refusé ou page non sécurisée, raison affichée au clic et en cas d'échec au démarrage ; capture par ScriptProcessor si l'AudioWorklet ne se charge pas (page ouverte en fichier local) |
+| 2026-10-18 | En cours dans dev/ : décodeur 1.12 et émetteur 4.4, interface en français ou en anglais selon la langue du navigateur (aucun réglage) ; mise en page de l'émetteur adaptée au téléphone |
+| 2026-10-18 | Charte graphique AZS sur toutes les pages (stable et dev/) : palette ardoise / ambre / cyan, bandeau AZS avec lien de retour vers www.azs.fr, polices système ; aucun changement fonctionnel ; captures refaites |
+| 2026-12-25 | En cours dans dev/ : décodeur 1.13, signal faible : mode reconnu sans VIS par repliement des synchros (fichier et micro), « Automatique » au micro, famille ou sous-mode imposés seulement au besoin ; filtre adapté sur la synchro et horloge de ligne prédictive (synchro manquante prédite, coupure du son recalée) ; lecture en bande étroite ou large selon le rapport signal/bruit ; AFC au micro ; S/B des synchros affiché |
+| 2026-12-25 | SSTV 5.0 : émetteur 4.4 et décodeur 1.13 réunis dans une seule page, sstv_tx_multimode_v4.html (#tx, #rx, #micro) ; dossier dev/ supprimé, tout à la racine |
+| 2026-12-25 | SSTV 8.1 : écho de la pièce mesuré sur un bruit blanc émis avant l'image et corrigé en direct ; « Retrouver la pièce » après STOP, sans signal de mesure (Robot36) ; relecture d'un WAV comme au micro ; réception au micro seule, émission sans option |
+| 2026-12-25 | SSTV 8.6 : un bruit blanc avant l'image et un après ; en Robot36, le second clôt l'image et la corrige sans intervention ; émission directe au haut-parleur ; images reçues en vignettes, gardées 24 h |
 
 ## Licence
 
 **Usage libre non commercial** — [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr), avec mention obligatoire de la source et de l'auteur :
 
-> DroneRX — Eric PERRET — https://github.com/ericperret/DroneRX
+> sstv — Eric PERRET — https://github.com/ericperret/sstv
 
 Toute utilisation commerciale est interdite sans autorisation écrite de l'auteur, à demander par courriel : **eperret@azs.fr**.
 Conditions complètes (français / anglais) : [LICENSE](LICENSE).
+
+## Auteur
+
+**Eric PERRET** — [GitHub](https://github.com/ericperret)
